@@ -5,6 +5,7 @@
 // Live temperature & humidity, team alerts, shared limits.
 // =====================================================
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { initializeApp } from "firebase/app";
 import {
   getAuth,
@@ -383,6 +384,10 @@ function AuthScreen() {
             Forgot password?
           </button>
         )}
+
+        <p className="muted small-text center docs-link">
+          New here? <Link href="/docs">Learn how RoomWatch works</Link>
+        </p>
       </div>
     </div>
   );
