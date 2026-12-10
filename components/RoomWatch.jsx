@@ -820,6 +820,37 @@ function TeamPanel({ user, team }) {
     }
   }
 
+  // Owner-only: rename the team. Pending invites carry the team name too, so update them as well.
+  const [renaming, setRenaming] = useState(false);
+  const [newName, setNewName] = useState("");
+
+  function startRename() {
+    setNewName(team.name);
+    setRenaming(true);
+    setMsg(null);
+  }
+
+  async function saveName(e) {
+    e.preventDefault();
+    const name = newName.trim();
+    if (!name) return setMsg({ type: "error", text: "Enter a team name." });
+    if (name === team.name) return setRenaming(false);
+    setBusy(true);
+    try {
+      const changes = { [`teams/${team.id}/name`]: name };
+      pending.forEach(([key]) => {
+        changes[`invites/${key}/${team.id}/teamName`] = name;
+      });
+      await update(ref(db), changes);
+      setRenaming(false);
+      setMsg({ type: "ok", text: `Team renamed to “${name}”.` });
+    } catch (err) {
+      setMsg({ type: "error", text: friendlyError(err) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function leaveTeam() {
     if (!window.confirm(`Leave ${team.name}? You'll stop getting its alerts.`)) return;
     try {
@@ -834,6 +865,37 @@ function TeamPanel({ user, team }) {
 
   return (
     <>
+      {renaming ? (
+        <form onSubmit={saveName} className="inline-form">
+          <input
+            aria-label="Team name"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            maxLength={40}
+            autoFocus
+            required
+          />
+          <button type="button" className="btn ghost" onClick={() => setRenaming(false)}>
+            Cancel
+          </button>
+          <button className="btn primary compact" disabled={busy}>
+            Save
+          </button>
+        </form>
+      ) : (
+        <div className="team-name-row">
+          <div>
+            <div className="muted small-text">Team name</div>
+            <strong>{team.name}</strong>
+          </div>
+          {isOwner && (
+            <button className="btn ghost" onClick={startRename}>
+              Rename
+            </button>
+          )}
+        </div>
+      )}
+
       <ul className="list">
         {members.map(([uid, m]) => (
           <li key={uid} className="list-row">

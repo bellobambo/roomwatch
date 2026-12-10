@@ -669,3 +669,15 @@ a.btn {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- team name ---------- */
+.team-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--bg);
+  border-radius: 12px;
+}
